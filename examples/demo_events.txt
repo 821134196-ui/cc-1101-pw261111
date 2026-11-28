@@ -1,0 +1,27 @@
+# Demo trace: the scenario from the brief.
+#
+# - "audio" spans several data partitions (0 .. 20).
+# - "video" starts and stops at the same instants as "audio" ends/starts, so
+#   the same-instant rule decides whether they share a point (they do not:
+#   intervals are half-open).
+# - "backup" has a single end event at t=5 in the left partition with no
+#   matching start anywhere: its first partition sees only an end.
+# - the right partition is over the spill threshold.
+#
+# ts op      source  weight priority
+0   start   audio   1.0    1
+0   start   video   2.0    2
+0   start   backup  0.5    0
+5   end     backup  0.5    0        # end with no start before it in this partition
+5   end     video   2.0    2        # video off at 5; audio stays on
+5   start   video   3.0    2        # video back on at the same instant
+6   start   sync    9.0    5
+8   end     audio   1.0    1
+8   start   audio   4.0    1
+10  end     video   3.0    2
+12  end     sync    9.0    5
+14  start   late    7.0    3
+16  end     audio   4.0    1
+16  start   audio   6.0    1
+18  end     late    7.0    3
+20  end     audio   6.0    1
